@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.13'",
@@ -322,6 +322,70 @@ wheels = [
 ]
 
 [[package]]
+name = "mujoco-apple"
+version = "4.0.1"
+source = { editable = "." }
+dependencies = [
+    { name = "absl-py" },
+    { name = "etils", extra = ["epath"] },
+    { name = "mujoco-core" },
+    { name = "numpy" },
+    { name = "warp-lang" },
+]
+
+[package.optional-dependencies]
+cpu = [
+    { name = "jax" },
+]
+cuda = [
+    { name = "jax", extra = ["cuda12"] },
+]
+dev = [
+    { name = "lsprotocol" },
+    { name = "mujoco-warp", extra = ["viewer"] },
+    { name = "pre-commit" },
+    { name = "pygls" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "warp-lang" },
+]
+optix = [
+    { name = "warp-optix", marker = "python_full_version == '3.12.*'" },
+]
+viewer = [
+    { name = "mujoco-core", extra = ["rendering"] },
+    { name = "mujoco-studio" },
+    { name = "mujoco-studio-wasm" },
+    { name = "pillow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "absl-py" },
+    { name = "etils", extras = ["epath"] },
+    { name = "jax", marker = "extra == 'cpu'" },
+    { name = "jax", extras = ["cuda12"], marker = "extra == 'cuda'" },
+    { name = "lsprotocol", marker = "extra == 'dev'", specifier = ">=2023.0.1,<2024.0.0" },
+    { name = "mujoco-core", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
+    { name = "mujoco-core", extras = ["rendering"], marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
+    { name = "mujoco-studio", marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
+    { name = "mujoco-studio-wasm", marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
+    { name = "mujoco-warp", extras = ["viewer"], marker = "extra == 'dev'" },
+    { name = "numpy" },
+    { name = "pillow", marker = "extra == 'viewer'" },
+    { name = "pre-commit", marker = "extra == 'dev'" },
+    { name = "pygls", marker = "extra == 'dev'", specifier = ">=1.0.0,<2.0.0" },
+    { name = "pytest", marker = "extra == 'dev'" },
+    { name = "pytest-xdist", marker = "extra == 'dev'" },
+    { name = "ruff", marker = "extra == 'dev'" },
+    { name = "warp-lang", specifier = ">=1.15" },
+    { name = "warp-lang", marker = "extra == 'dev'", specifier = ">=1.15" },
+    { name = "warp-optix", marker = "python_full_version == '3.12.*' and extra == 'optix'", specifier = ">=0.3.0" },
+]
+provides-extras = ["viewer", "dev", "cpu", "cuda", "optix"]
+
+[[package]]
 name = "mujoco-core"
 version = "4.0.2.dev1032532110"
 source = { registry = "https://py.mujoco.org/" }
@@ -417,7 +481,7 @@ wheels = [
 [[package]]
 name = "mujoco-warp"
 version = "4.0.1"
-source = { editable = "." }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "absl-py" },
     { name = "etils", extra = ["epath"] },
@@ -425,61 +489,16 @@ dependencies = [
     { name = "numpy" },
     { name = "warp-lang" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/0e/3b/3f7b2ca9bcbe08e4f0ae7745c939871e0b08f7e8d0af0bfd16bb0325296f/mujoco_warp-4.0.1.tar.gz", hash = "sha256:e1e40c16b944afe0e4f0ea646852df4cde110a31bdda9d4190c194906efa84c4", size = 2390466, upload-time = "2026-11-11T16:18:20.58Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/bf/d8c9938c649ebe00725cc9dad3e82346d42ed8e8b0b4dfe1ac4b61285e9a/mujoco_warp-4.0.1-py3-none-any.whl", hash = "sha256:418b10733258f466f9a019bfccfa780b19674649a38c997a0e4f3a22f97c5463", size = 2469812, upload-time = "2026-11-11T16:18:18.958Z" },
+]
 
 [package.optional-dependencies]
-cpu = [
-    { name = "jax" },
-]
-cuda = [
-    { name = "jax", extra = ["cuda12"] },
-]
-dev = [
-    { name = "lsprotocol" },
-    { name = "mujoco-core", extra = ["rendering"] },
-    { name = "mujoco-studio" },
-    { name = "mujoco-studio-wasm" },
-    { name = "pillow" },
-    { name = "pre-commit" },
-    { name = "pygls" },
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "warp-lang" },
-]
-optix = [
-    { name = "warp-optix", marker = "python_full_version == '3.12.*'" },
-]
 viewer = [
     { name = "mujoco-core", extra = ["rendering"] },
-    { name = "mujoco-studio" },
-    { name = "mujoco-studio-wasm" },
     { name = "pillow" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "absl-py" },
-    { name = "etils", extras = ["epath"] },
-    { name = "jax", marker = "extra == 'cpu'" },
-    { name = "jax", extras = ["cuda12"], marker = "extra == 'cuda'" },
-    { name = "lsprotocol", marker = "extra == 'dev'", specifier = ">=2023.0.1,<2024.0.0" },
-    { name = "mujoco-core", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
-    { name = "mujoco-core", extras = ["rendering"], marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
-    { name = "mujoco-studio", marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
-    { name = "mujoco-studio-wasm", marker = "extra == 'viewer'", specifier = ">=4.0.0", index = "https://py.mujoco.org/" },
-    { name = "mujoco-warp", extras = ["viewer"], marker = "extra == 'dev'" },
-    { name = "numpy" },
-    { name = "pillow", marker = "extra == 'viewer'" },
-    { name = "pre-commit", marker = "extra == 'dev'" },
-    { name = "pygls", marker = "extra == 'dev'", specifier = ">=1.0.0,<2.0.0" },
-    { name = "pytest", marker = "extra == 'dev'" },
-    { name = "pytest-xdist", marker = "extra == 'dev'" },
-    { name = "ruff", marker = "extra == 'dev'" },
-    { name = "warp-lang", specifier = ">=1.15", index = "https://pypi.nvidia.com/" },
-    { name = "warp-lang", marker = "extra == 'dev'", specifier = ">=1.15", index = "https://pypi.nvidia.com/" },
-    { name = "warp-optix", marker = "python_full_version == '3.12.*' and extra == 'optix'", specifier = ">=0.3.0" },
-]
-provides-extras = ["viewer", "dev", "cpu", "cuda", "optix"]
 
 [[package]]
 name = "nodeenv"
@@ -1080,16 +1099,16 @@ wheels = [
 [[package]]
 name = "warp-lang"
 version = "1.19.0"
-source = { registry = "https://pypi.nvidia.com/" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
 wheels = [
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.19.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:310e7dcd9b4afa1ea45bf2304d793efc88f7317182e996b2077b069a0e34d3a0" },
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.19.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:c797f5f4aa9925f676e20dd28e5416fee794499f3f3c0a5b66f2d4dfc2de9e32" },
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.19.0-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:bc1511b8d5d987a69c2b18edbad721a8949b9f3622a91e3f9187a208fa9e3fab" },
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.19.0-py3-none-win_amd64.whl", hash = "sha256:bb4865dde4c2ae916d3d2a4e20ed1cd406e1d0a76ae722c3c574a9d43385c4d9" },
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.19.0-py3-none-win_arm64.whl", hash = "sha256:4f422ccdb3f5509e6386c0f178071d0da43e872e7af40dba594f03507af10182" },
+    { url = "https://files.pythonhosted.org/packages/92/23/5ebb66c804c1107ebff3375707ec94ea1db99842d9b850f746ec925dddf1/warp_lang-1.19.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:310e7dcd9b4afa1ea45bf2304d793efc88f7317182e996b2077b069a0e34d3a0", size = 28197738, upload-time = "2026-11-02T04:43:42.014Z" },
+    { url = "https://files.pythonhosted.org/packages/17/e9/7da1fc1cd4b677477cc0d232351a9567dd69f45709da5600a91961e36eeb/warp_lang-1.19.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:c797f5f4aa9925f676e20dd28e5416fee794499f3f3c0a5b66f2d4dfc2de9e32", size = 149277474, upload-time = "2026-11-02T04:44:08.599Z" },
+    { url = "https://files.pythonhosted.org/packages/91/f8/ac0178789ed8a4c18814fe75cf65286523218f5159c46e212313d142a32a/warp_lang-1.19.0-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:bc1511b8d5d987a69c2b18edbad721a8949b9f3622a91e3f9187a208fa9e3fab", size = 147782157, upload-time = "2026-11-02T04:44:46.23Z" },
+    { url = "https://files.pythonhosted.org/packages/82/d5/d345c030772d3493a51a8beb3e7f71b6f5e41742072db0cdbcd1461ea94e/warp_lang-1.19.0-py3-none-win_amd64.whl", hash = "sha256:bb4865dde4c2ae916d3d2a4e20ed1cd406e1d0a76ae722c3c574a9d43385c4d9", size = 134934525, upload-time = "2026-11-02T04:45:12.984Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/d2/6f202a406e74cc7107082070645901f36365ca05b8ff01a91820a10fb096/warp_lang-1.19.0-py3-none-win_arm64.whl", hash = "sha256:4f422ccdb3f5509e6386c0f178071d0da43e872e7af40dba594f03507af10182", size = 88124672, upload-time = "2026-11-02T04:46:15.468Z" },
 ]
 
 [[package]]
@@ -1097,9 +1116,9 @@ name = "warp-optix"
 version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "python_full_version == '3.12.*'" },
-    { name = "pyoptix", marker = "python_full_version == '3.12.*'" },
-    { name = "warp-lang", marker = "python_full_version == '3.12.*'" },
+    { name = "numpy" },
+    { name = "pyoptix" },
+    { name = "warp-lang" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/db/90/f61ceaf0d85592296f611bf58fc469e7118a5b28be4bc5fcb4345427fe98/warp_optix-0.3.0.tar.gz", hash = "sha256:9695d5c81a88eb4d6297cb2af654658ce10cac504c11d5b4316b6059e836a348", size = 1028895, upload-time = "2026-11-11T09:13:50.484Z" }
 wheels = [
