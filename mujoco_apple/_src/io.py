@@ -70,41 +70,22 @@ def put_data(
 ) -> Data:
   """Allocate batched Data across nworld Apple GCD workers."""
   del mj_data, nconmax, njmax, nccdmax
-  if _PENDING_SPEC is None:
-    raise RuntimeError(
-      "mujoco_apple.set_pending_spec(xml, assets) was not called before put_data()"
-    )
-  xml, assets = _PENDING_SPEC
   lib = load_lib()
 
-  names = list(assets.keys())
-  n_assets = len(names)
-  c_names = (ctypes.c_char_p * max(1, n_assets))()
-  c_ptrs = (ctypes.c_void_p * max(1, n_assets))()
-  c_sizes = (ctypes.c_int * max(1, n_assets))()
-  keep_bufs = []
-  for idx, k in enumerate(names):
-    c_names[idx] = k.encode("utf-8")
-    raw = assets[k]
-    buf = ctypes.create_string_buffer(raw, len(raw))
-    keep_bufs.append(buf)
-    c_ptrs[idx] = ctypes.cast(buf, ctypes.c_void_p)
-    c_sizes[idx] = len(raw)
+  sz = mujoco.mj_sizeModel(mj_model)
+  mjb_buf = np.empty(sz, dtype=np.uint8)
+  mujoco.mj_saveModel(mj_model, None, mjb_buf)
 
-  xml = xml.replace("<default/>", "").replace('<default class=""/>', "")
   err = ctypes.create_string_buffer(1024)
-  batch = lib.mjApple_createFromXMLVFS(
-    xml.encode("utf-8"),
-    n_assets,
-    c_names,
-    c_ptrs,
-    c_sizes,
+  batch = lib.mjApple_createFromMJB(
+    mjb_buf.ctypes.data_as(ctypes.c_void_p),
+    int(sz),
     int(nworld),
     err,
     1024,
   )
   if not batch:
-    raise RuntimeError(f"mjApple_createFromXMLVFS failed: {err.value.decode()}")
+    raise RuntimeError(f"mjApple_createFromMJB failed: {err.value.decode()}")
 
   grav = (ctypes.c_double * 3)(*mj_model.opt.gravity)
   lib.mjApple_setOpt(

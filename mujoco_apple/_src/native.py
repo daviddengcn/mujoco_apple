@@ -34,12 +34,13 @@ def _find_mujoco_lib() -> tuple[str, str]:
   """Return (include_dir, libmujoco_dylib_path) from the installed mujoco package."""
   mj_dir = os.path.dirname(os.path.abspath(mujoco.__file__))
   inc_dir = os.path.join(mj_dir, "include")
-  libs = sorted(glob.glob(os.path.join(mj_dir, "libmujoco*.dylib")))
+  exact = os.path.join(mj_dir, f"libmujoco.{mujoco.__version__}.dylib")
+  libs = [exact] if os.path.exists(exact) else sorted(glob.glob(os.path.join(mj_dir, "libmujoco*.dylib")))
   if not os.path.isdir(inc_dir) or not libs:
     raise FileNotFoundError(
       f"Could not locate MuJoCo headers/dylib inside {mj_dir} (found libs={libs})"
     )
-  return inc_dir, libs[0]
+  return inc_dir, libs[-1]
 
 
 def _compile_native_lib(src_dir: str) -> str:
@@ -78,10 +79,14 @@ def _compile_native_lib(src_dir: str) -> str:
     cc_path,
     mj_lib,
     f"-Wl,-rpath,{mj_dir}",
+    "-Wl,-headerpad_max_install_names",
     "-o",
     tmp_dylib,
   ]
   subprocess.run(cmd, check=True)
+  dylib_id = subprocess.check_output(["otool", "-D", mj_lib], text=True).splitlines()[-1].strip()
+  if dylib_id:
+    subprocess.run(["install_name_tool", "-change", dylib_id, mj_lib, tmp_dylib], check=True)
   os.replace(tmp_dylib, out_dylib)
   return out_dylib
 
@@ -111,6 +116,15 @@ def load_lib() -> ctypes.CDLL:
   vp = ctypes.c_void_p
   fp = ctypes.POINTER(ctypes.c_float)
   dp = ctypes.POINTER(ctypes.c_double)
+
+  lib.mjApple_createFromMJB.argtypes = [
+    vp,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_char_p,
+    ctypes.c_int,
+  ]
+  lib.mjApple_createFromMJB.restype = vp
 
   lib.mjApple_createFromXMLVFS.argtypes = [
     ctypes.c_char_p,

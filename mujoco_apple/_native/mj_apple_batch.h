@@ -27,7 +27,14 @@ typedef struct mjAppleBatch_ mjAppleBatch;
 
 // Create a batched simulation from an XML string + optional in-memory VFS
 // assets (e.g. STL meshes from MjSpec.assets).
-MJAPI mjAppleBatch* mjApple_createFromXMLVFS(
+MJAPI mjAppleBatch* mjApple_createFromMJB(
+    const void* mjb,
+    int mjb_size,
+    int nsim,
+    char* error,
+    int error_sz);
+
+mjAppleBatch* mjApple_createFromXMLVFS(
     const char* xml,
     int n_assets,
     const char** asset_names,

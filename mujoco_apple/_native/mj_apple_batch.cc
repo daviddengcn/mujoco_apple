@@ -242,27 +242,7 @@ static void parallel_workers(mjAppleBatch* b, Fn&& fn) {
   });
 }
 
-extern "C" {
-
-mjAppleBatch* mjApple_createFromXMLVFS(
-    const char* xml,
-    int n_assets,
-    const char** asset_names,
-    const void** asset_data,
-    const int* asset_sizes,
-    int nsim,
-    char* error,
-    int error_sz) {
-  mjVFS vfs;
-  mj_defaultVFS(&vfs);
-  mj_addBufferVFS(&vfs, "model.xml", xml, static_cast<int>(std::strlen(xml)));
-  for (int i = 0; i < n_assets; ++i) {
-    mj_addBufferVFS(&vfs, asset_names[i], asset_data[i], asset_sizes[i]);
-  }
-  mjModel* base = mj_loadXML("model.xml", &vfs, error, error_sz);
-  mj_deleteVFS(&vfs);
-  if (!base) return nullptr;
-
+static mjAppleBatch* mjApple_initFromBaseModel(mjModel* base, int nsim) {
   auto* b = new mjAppleBatch_();
   b->nsim = nsim;
   b->nq = base->nq;
@@ -357,6 +337,49 @@ mjAppleBatch* mjApple_createFromXMLVFS(
   }
 
   return b;
+}
+
+extern "C" {
+
+mjAppleBatch* mjApple_createFromMJB(
+    const void* mjb,
+    int mjb_size,
+    int nsim,
+    char* error,
+    int error_sz) {
+  mjVFS vfs;
+  mj_defaultVFS(&vfs);
+  mj_addBufferVFS(&vfs, "model.mjb", mjb, mjb_size);
+  mjModel* base = mj_loadModel("model.mjb", &vfs);
+  mj_deleteVFS(&vfs);
+  if (!base) {
+    if (error && error_sz > 0) {
+      std::snprintf(error, static_cast<size_t>(error_sz), "mj_loadModel(model.mjb) failed");
+    }
+    return nullptr;
+  }
+  return mjApple_initFromBaseModel(base, nsim);
+}
+
+mjAppleBatch* mjApple_createFromXMLVFS(
+    const char* xml,
+    int n_assets,
+    const char** asset_names,
+    const void** asset_data,
+    const int* asset_sizes,
+    int nsim,
+    char* error,
+    int error_sz) {
+  mjVFS vfs;
+  mj_defaultVFS(&vfs);
+  mj_addBufferVFS(&vfs, "model.xml", xml, static_cast<int>(std::strlen(xml)));
+  for (int i = 0; i < n_assets; ++i) {
+    mj_addBufferVFS(&vfs, asset_names[i], asset_data[i], asset_sizes[i]);
+  }
+  mjModel* base = mj_loadXML("model.xml", &vfs, error, error_sz);
+  mj_deleteVFS(&vfs);
+  if (!base) return nullptr;
+  return mjApple_initFromBaseModel(base, nsim);
 }
 
 void mjApple_destroy(mjAppleBatch* b) {
