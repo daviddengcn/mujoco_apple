@@ -28,9 +28,9 @@ requires-python = ">=3.11"
 dependencies = [
     "absl-py",
     "etils[epath]",
-    "mujoco-core>=4.0.0",
+    "mujoco>=3.10.0",
     "numpy",
-    "warp-lang>=1.15",
+    "warp-lang>=1.12",
 ]
 
 [[tool.uv.index]]
