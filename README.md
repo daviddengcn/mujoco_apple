@@ -1,37 +1,17 @@
-[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/google-deepmind/mujoco_warp/ci.yml?branch=main)](https://github.com/google-deepmind/mujoco_warp/actions/workflows/ci.yml?query=branch%3Amain)
-[![Documentation](https://readthedocs.org/projects/mujoco/badge/?version=latest)](https://mujoco.readthedocs.io/en/latest/mjwarp/index.html)
-[![License](https://img.shields.io/github/license/google-deepmind/mujoco_warp)](https://github.com/google-deepmind/mujoco_warp/blob/main/LICENSE)
-[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://google-deepmind.github.io/mujoco_warp/nightly/)
+# MuJoCo Apple (`mujoco_apple`)
 
-# MuJoCo Warp (MJWarp)
-
-MJWarp is a GPU-accelerated version of the [MuJoCo](https://github.com/google-deepmind/mujoco) physics simulator, designed for NVIDIA hardware. MJWarp delivers high-throughput, accurate simulation for robotics research.
-
-MJWarp is maintained by [Google DeepMind](https://deepmind.google/) and [NVIDIA](https://www.nvidia.com/) as part of the [Newton](https://github.com/newton-physics/newton) project.
+`mujoco_apple` is a drop-in [`mujoco_warp`](https://github.com/google-deepmind/mujoco_warp)-compatible
+batched physics backend for Apple Silicon (macOS), powered by [MuJoCo](https://github.com/google-deepmind/mujoco)
+and Apple Grand Central Dispatch (`libmujoco_apple_batch.dylib`).
 
 # Getting started
 
-MuJoCo Warp requires an NVIDIA GPU for fast simulation but supports CPU for development and debugging.
-
-**Try it now:** view a simulation of a dancing humanoid robot locally on your machine:
-
-```bash
-git clone https://github.com/google-deepmind/mujoco_warp.git && cd mujoco_warp
-python benchmarks/run.py -f unitree_g1_flat --view
-```
-
-Or try out [a tutorial in your browser](https://colab.research.google.com/github/google-deepmind/mujoco_warp/blob/main/notebooks/tutorial.ipynb) (no local setup required).
-
-MJWarp is also available via PyPI:
+`mujoco_apple` requires macOS on Apple Silicon and Xcode Command Line Tools (`xcode-select --install`)
+so `clang++` and `install_name_tool` can compile and cache the native batch library on first import.
 
 ```bash
-pip install mujoco-warp
-```
-
-MJWarp depends only on the core MuJoCo bindings (`mujoco-core`). The `mjwarp-viewer` and `mjwarp-record` tools need the `viewer` extra:
-
-```bash
-pip install "mujoco-warp[viewer]"
+git clone https://github.com/daviddengcn/mujoco_apple.git && cd mujoco_apple
+uv sync
 ```
 
 # Examples
